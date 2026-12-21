@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>THE STREAK</title>
+
+  <!-- iOS Safari Home Screen Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="THE STREAK" />
+  <meta name="theme-color" content="#090a0f" />
+
+  <!-- Custom Colored App Icon (Emerald/Amber Shield SVG) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1215'/%3E%3Cstop offset='100%25' stop-color='%23050608'/%3E%3C/linearGradient%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Cpath d='M90 26L144 48V92C144 126 120 148 90 158C60 148 36 126 36 92V48L90 26Z' fill='url(%23sh)' fill-opacity='0.18' stroke='url(%23sh)' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M90 50L104 82H130L108 100L116 128L90 110L64 128L72 100L50 82H76L90 50Z' fill='url(%23sh)'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #07080c;
+      --card: #11131a;
+      --card-border: #202433;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-glow: rgba(239, 68, 68, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .phase-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .hero {
+      background: radial-gradient(circle at top, var(--accent-glow), transparent 65%), var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 26px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .days-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+
+    .days-count {
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .rank-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .rank-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+
+    .progress-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #1b1f2b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .timer-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timer-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .timer-val {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #07080c;
+      background: var(--accent);
+      box-shadow: 0 10px 28px var(--accent-glow);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      background: #1f2937;
+      color: #9ca3af;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .status-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .rule-note {
+      font-size: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .ladder {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ladder-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .phase-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phase-heading {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      padding-top: 4px;
+    }
+
+    .rank-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px;
+      border-radius: 12px;
+      background: #0d0f15;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #6b7280;
+    }
+
+    .rank-row.unlocked {
+      color: #d1d5db;
+    }
+
+    .rank-row.current {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--text);
+    }
+
+    .rank-check {
+      font-weight: 900;
+      min-width: 18px;
+      color: inherit;
+    }
+
+    .rank-row.unlocked .rank-check,
+    .rank-row.current .rank-check {
+      color: var(--accent);
+    }
+
+    .btn-slip {
+      background: transparent;
+      border: 1px solid #2b3042;
+      color: #9ca3af;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">The Streak</div>
+      <div class="phase-pill" id="phasePill">Phase 1: The Pit</div>
+    </div>
+
+    <div class="status-banner" id="resetBanner">
+      Missed a day. Automated reset triggered — back to Day 0.
+    </div>
+
+    <div class="hero">
+      <div class="days-label">DAYS LOCKED IN</div>
+      <div class="days-count" id="daysCount">0</div>
+      <div class="rank-title" id="rankTitle">NPC Zero</div>
+      <div class="rank-desc" id="rankDesc"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="nextLabel">Next rank</span>
+          <span id="yearPct">0% of 365</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timer-card">
+      <div class="timer-label" id="timerLabel">Time left to lock in</div>
+      <div class="timer-val" id="timerVal">00:00:00</div>
+    </div>
+
+    <button class="btn-primary" id="lockBtn">Lock In Today</button>
+    <div class="rule-note">Rule if you slip: Own it immediately and start again.</div>
+
+    <div class="ladder">
+      <div class="ladder-title">365-Day Streak Ranking System</div>
+      <div id="ladderList"></div>
+    </div>
+
+    <button class="btn-slip" id="slipBtn">I Slipped — Reset to Day 0</button>
+  </div>
+
+  <script>
+    const RANKS = [
+      { min: 0, max: 0, phase: "PHASE 1: THE PIT (Days 0–13)", shortPhase: "Phase 1: The Pit", color: "#ef4444", glow: "rgba(239,68,68,0.2)", label: "Day 0", name: "NPC Zero", desc: "You haven't even started and you're already acting like you deserve credit. Do something before talking." },
+      { min: 1, max: 2, phase: "PHASE 1: THE PIT (Days 0–13)", shortPhase: "Phase 1: The Pit", color: "#ef4444", glow: "rgba(239,68,68,0.2)", label: "Day 1–2", name: "Tourist", desc: "Wow, a whole 24 to 48 hours of basic self-control. Want a medal or do you want results? Keep moving." },
+      { min: 3, max: 6, phase: "PHASE 1: THE PIT (Days 0–13)", shortPhase: "Phase 1: The Pit", color: "#ef4444", glow: "rgba(239,68,68,0.2)", label: "Day 3–6", name: "Incel", desc: "Down bad and twitchy. Your brain is begging for cheap dopamine because you're soft—starve the noise and hold the line." },
+      { min: 7, max: 13, phase: "PHASE 1: THE PIT (Days 0–13)", shortPhase: "Phase 1: The Pit", color: "#ef4444", glow: "rgba(239,68,68,0.2)", label: "Day 7–13", name: "Lurker", desc: "One week in and you're still standing in the doorway watching real discipline happen. Stop hovering and lock in." },
+
+      { min: 14, max: 20, phase: "PHASE 2: CRAWLING OUT (Days 14–59)", shortPhase: "Phase 2: Crawling Out", color: "#f59e0b", glow: "rgba(245,158,11,0.2)", label: "Day 14–20", name: "Grunt", desc: "Two weeks isn't a legacy, it's a warm-up. Keep your head down, shut up, and put the work in." },
+      { min: 21, max: 29, phase: "PHASE 2: CRAWLING OUT (Days 14–59)", shortPhase: "Phase 2: Crawling Out", color: "#f59e0b", glow: "rgba(245,158,11,0.2)", label: "Day 21–29", name: "Rookie", desc: "Congrats, you survived the first wave. Don't get cocky—rookies choke right before the real test starts." },
+      { min: 30, max: 44, phase: "PHASE 2: CRAWLING OUT (Days 14–59)", shortPhase: "Phase 2: Crawling Out", color: "#f59e0b", glow: "rgba(245,158,11,0.2)", label: "Day 30–44", name: "Contender", desc: "A full month. You're finally not a joke anymore, just someone starting to get dangerous. Protect the streak." },
+      { min: 45, max: 59, phase: "PHASE 2: CRAWLING OUT (Days 14–59)", shortPhase: "Phase 2: Crawling Out", color: "#f59e0b", glow: "rgba(245,158,11,0.2)", label: "Day 45–59", name: "Vanguard", desc: "You're ahead of almost everyone who claimed they'd start with you. Now show you don't fold when nobody's clapping." },
+
+      { min: 60, max: 89, phase: "PHASE 3: CHAD ASCENSION (Days 60–179)", shortPhase: "Phase 3: Ascension", color: "#10b981", glow: "rgba(16,185,129,0.22)", label: "Day 60–89", name: "Bronze Chad", desc: "Welcome to Chad status, entry-level edition. You've got teeth now, so stop acting like a stray and act like a standard." },
+      { min: 90, max: 119, phase: "PHASE 3: CHAD ASCENSION (Days 60–179)", shortPhase: "Phase 3: Ascension", color: "#10b981", glow: "rgba(16,185,129,0.22)", label: "Day 90–119", name: "Silver Chad", desc: "Ninety days of receipts. Your excuses are dead and buried, and your discipline is actually starting to look sharp." },
+      { min: 120, max: 179, phase: "PHASE 3: CHAD ASCENSION (Days 60–179)", shortPhase: "Phase 3: Ascension", color: "#10b981", glow: "rgba(16,185,129,0.22)", label: "Day 120–179", name: "Gold Chad", desc: "Four to six months of relentless follow-through. Most people couldn't survive half of this without crying about \"balance.\"" },
+
+      { min: 180, max: 269, phase: "PHASE 4: APEX & LEGEND (Days 180–365)", shortPhase: "Phase 4: Apex", color: "#38bdf8", glow: "rgba(56,189,248,0.22)", label: "Day 180–269", name: "Platinum Chad", desc: "Half a year locked in. Temptation knocks and gets ignored at the door because your standards run the house." },
+      { min: 270, max: 364, phase: "PHASE 4: APEX & LEGEND (Days 180–365)", shortPhase: "Phase 4: Apex", color: "#38bdf8", glow: "rgba(56,189,248,0.22)", label: "Day 270–364", name: "Diamond Chad", desc: "Unbreakable pressure, zero cracks. You don't rely on hype or mood anymore—you just execute. Finish the year." },
+      { min: 365, max: 999999, phase: "PHASE 4: APEX & LEGEND (Days 180–365)", shortPhase: "Phase 4: Legend", color: "#a855f7", glow: "rgba(168,85,247,0.25)", label: "Day 365", name: "Ascended Gigachad", desc: "365 days straight. You turned raw grit into a full-year standard that almost nobody has the spine to touch. Don't waste Day 366." }
+    ];
+
+    const STORE_KEY = "the_streak_pwa_state_v1";
+
+    function todayKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function dayDiff(fromKey, toKey) {
+      const [y1, m1, d1] = fromKey.split("-").map(Number);
+      const [y2, m2, d2] = toKey.split("-").map(Number);
+      const a = Date.UTC(y1, m1 - 1, d1);
+      const b = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return { days: 0, lastCheckIn: null };
+        return JSON.parse(raw);
+      } catch {
+        return { days: 0, lastCheckIn: null };
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function getRank(days) {
+      return RANKS.find(r => days >= r.min && days <= r.max) || RANKS[RANKS.length - 1];
+    }
+
+    function checkAutoReset() {
+      const state = loadState();
+      const today = todayKey();
+      let wasReset = false;
+
+      if (state.lastCheckIn) {
+        const diff = dayDiff(state.lastCheckIn, today);
+        if (diff > 1) {
+          state.days = 0;
+          state.lastCheckIn = null;
+          saveState(state);
+          wasReset = true;
+        }
+      }
+      return { state, wasReset };
+    }
+
+    function render() {
+      const { state, wasReset } = checkAutoReset();
+      const today = todayKey();
+      const lockedToday = state.lastCheckIn === today;
+      const rank = getRank(state.days);
+      const rankIdx = RANKS.indexOf(rank);
+      const nextRank = RANKS[rankIdx + 1];
+
+      document.documentElement.style.setProperty("--accent", rank.color);
+      document.documentElement.style.setProperty("--accent-glow", rank.glow);
+
+      document.getElementById("phasePill").textContent = rank.shortPhase;
+      document.getElementById("daysCount").textContent = state.days;
+      document.getElementById("rankTitle").textContent = rank.name;
+      document.getElementById("rankDesc").textContent = rank.desc;
+
+      const pct = Math.min(100, (state.days / 365) * 100);
+      document.getElementById("progressFill").style.width = pct.toFixed(1) + "%";
+      document.getElementById("yearPct").textContent = `${Math.floor(pct)}% of 365`;
+      document.getElementById("nextLabel").textContent = nextRank
+        ? `Next: ${nextRank.name} (Day ${nextRank.min})`
+        : "Max Rank Achieved";
+
+      const banner = document.getElementById("resetBanner");
+      banner.style.display = wasReset ? "block" : "none";
+
+      const btn = document.getElementById("lockBtn");
+      btn.disabled = lockedToday;
+      btn.textContent = lockedToday ? "Locked In For Today ✓" : "Lock In Today";
+
+      document.getElementById("timerLabel").textContent = lockedToday
+        ? "Next check-in unlocks in"
+        : "Time left to lock in";
+
+      const ladderEl = document.getElementById("ladderList");
+      ladderEl.innerHTML = "";
+      let lastPhase = "";
+
+      RANKS.forEach(r => {
+        if (r.phase !== lastPhase) {
+          lastPhase = r.phase;
+          const h = document.createElement("div");
+          h.className = "phase-heading";
+          h.textContent = r.phase;
+          ladderEl.appendChild(h);
+        }
+
+        const isUnlocked = state.days >= r.min;
+        const isCurrent = r === rank;
+        const row = document.createElement("div");
+        row.className = "rank-row" + (isUnlocked ? " unlocked" : "") + (isCurrent ? " current" : "");
+        row.innerHTML = `
+          <div class="rank-check">${isUnlocked ? "[x]" : "[ ]"}</div>
+          <div><strong>${r.label} — ${r.name}:</strong> ${r.desc}</div>
+        `;
+        ladderEl.appendChild(row);
+      });
+    }
+
+    function updateTimer() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, midnight - now);
+      const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      document.getElementById("timerVal").textContent = `${hrs}:${mins}:${secs}`;
+    }
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      const state = loadState();
+      const today = todayKey();
+      if (state.lastCheckIn === today) return;
+
+      state.days += 1;
+      state.lastCheckIn = today;
+      saveState(state);
+      render();
+    });
+
+    document.getElementById("slipBtn").addEventListener("click", () => {
+      if (confirm("Own it immediately and reset your streak back to Day 0?")) {
+        saveState({ days: 0, lastCheckIn: null });
+        render();
+      }
+    });
+
+    render();
+    updateTimer();
+    setInterval(updateTimer, 1000);
+    setInterval(render, 60000);
+  </script>
+</body>
+</html>
